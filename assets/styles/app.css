@@ -1,0 +1,314 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #0a0a0a;
+            color: #eee;
+            padding-bottom: 100px;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        /* NAV */
+        nav {
+            background: #000;
+            padding: 16px 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #222;
+        }
+        nav .logo { font-size: 1.3rem; font-weight: bold; color: #1db954; }
+        nav a.back {
+            font-size: 0.85rem;
+            color: #aaa;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+        }
+        nav a.back:hover { color: #fff; }
+
+        /* PLAYER */
+        #player {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: #181818;
+            border-top: 1px solid #282828;
+            padding: 0 24px;
+            height: 90px;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            align-items: center;
+            z-index: 200;
+        }
+
+        /* Infos piste */
+        #player-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+        #player-cover-wrap {
+            width: 56px; height: 56px;
+            background: #333;
+            border-radius: 4px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        #player-cover-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        #player-text { min-width: 0; }
+        #player-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        #player-album {
+            font-size: 0.75rem;
+            color: #888;
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Contrôles centraux */
+        #player-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        #player-buttons {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .ctrl-btn {
+            background: none;
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 6px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.15s, transform 0.1s;
+            line-height: 1;
+        }
+        .ctrl-btn:hover { color: #fff; transform: scale(1.1); }
+        .ctrl-btn.play-pause {
+            background: #fff;
+            color: #000;
+            width: 38px; height: 38px;
+            font-size: 1rem;
+        }
+        .ctrl-btn.play-pause:hover { background: #1db954; color: #000; transform: scale(1.08); }
+
+        /* Barre de progression */
+        #player-progress {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 500px;
+        }
+        #player-progress span {
+            font-size: 0.72rem;
+            color: #888;
+            width: 36px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        #progress-bar {
+            flex: 1;
+            height: 4px;
+            background: #444;
+            border-radius: 2px;
+            cursor: pointer;
+            position: relative;
+            transition: height 0.15s;
+        }
+        #progress-bar:hover { height: 6px; }
+        #progress-fill {
+            height: 100%;
+            background: #1db954;
+            border-radius: 2px;
+            width: 0%;
+            pointer-events: none;
+        }
+
+        /* Volume */
+        #player-volume {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        #player-volume span { font-size: 1rem; color: #aaa; }
+        #volume-bar {
+            width: 90px;
+            height: 4px;
+            background: #444;
+            border-radius: 2px;
+            cursor: pointer;
+            position: relative;
+        }
+        #volume-fill {
+            height: 100%;
+            background: #aaa;
+            border-radius: 2px;
+            width: 100%;
+            pointer-events: none;
+        }
+
+.page { padding: 30px; }
+.page-title { font-size: 1.8rem; font-weight: bold; margin-bottom: 6px; }
+.page-subtitle { color: #888; font-size: 0.9rem; margin-bottom: 30px; }
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 20px;
+}
+
+.artist-card {
+    background: #181818;
+    border-radius: 8px;
+    padding: 16px;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: block;
+}
+.artist-card:hover { background: #282828; }
+
+.artist-avatar {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1db954, #191414);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    margin-bottom: 14px;
+    overflow: hidden;
+}
+.artist-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+.artist-name {
+    font-weight: 600;
+    font-size: 0.92rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+}
+.artist-meta { font-size: 0.78rem; color: #888; }
+
+.hero {
+    background: linear-gradient(to bottom, #1a3a2a, #0a0a0a);
+    padding: 40px 30px 30px;
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+}
+.hero-avatar {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1db954, #191414);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+.hero-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.hero-info .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: #aaa; }
+.hero-info h1 { font-size: 3rem; font-weight: 900; margin: 6px 0; }
+.hero-info .meta { font-size: 0.88rem; color: #aaa; }
+
+.page { padding: 30px; }
+.section-title { font-size: 1.3rem; font-weight: bold; margin-bottom: 20px; }
+
+.albums-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 20px;
+}
+.album-card {
+    background: #181818;
+    border-radius: 8px;
+    padding: 16px;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: block;
+}
+.album-card:hover { background: #282828; }
+.album-cover {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 6px;
+    background: #333;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+}
+.album-cover img { width: 100%; height: 100%; object-fit: cover; }
+.album-name { font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+.album-meta { font-size: 0.78rem; color: #888; }
+
+.play-all {
+    background: #1db954;
+    color: #000;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 32px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 24px 30px;
+    transition: transform 0.1s, background 0.2s;
+}
+.play-all:hover { background: #1ed760; transform: scale(1.03); }
+
+.tracklist { padding: 0 30px 20px; }
+.track-header {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    padding: 8px 12px;
+    border-bottom: 1px solid #282828;
+    margin-bottom: 6px;
+    font-size: 0.78rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.track {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.track:hover { background: #282828; }
+.track.active { color: #1db954; }
+.track.active .track-num { color: #1db954; }
+.track-num { color: #888; font-size: 0.85rem; text-align: center; }
+.track-title { font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    

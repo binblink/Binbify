@@ -1,0 +1,55 @@
+{% extends 'music/base.html.twig' %}
+
+{% block title %}{{ album.name }} — {{ artist.name }}{% endblock %}
+
+{% block nav_extra %}
+    <a class="back" href="/library">← Artistes</a>
+    <a class="back" href="/library/{{ artist.name|url_encode }}">← {{ artist.name }}</a>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-cover">
+        {% if album.cover %}
+            <img src="/covers/{{ album.cover|split('/')|last }}" alt="{{ album.name }}">
+        {% else %}
+            💿
+        {% endif %}
+    </div>
+    <div class="hero-info">
+        <div class="label">Album</div>
+        <h1>{{ album.name }}</h1>
+        <div class="meta">{{ artist.name }} • {{ album.tracks|length }} titre{{ album.tracks|length > 1 ? 's' : '' }}</div>
+    </div>
+</div>
+
+<button class="play-all" onclick="playAll()">▶ Tout lire</button>
+
+<div class="tracklist">
+    <div class="track-header">
+        <span>#</span>
+        <span>Titre</span>
+    </div>
+
+    {% for i, track in album.tracks %}
+        <div class="track"
+             data-src="/stream_audio/{{ track.encodedPath }}"
+             data-title="{{ track.title }}"
+             data-album="{{ album.name }}"
+             data-cover="{% if album.cover %}/covers/{{ album.cover|split('/')|last }}{% endif %}"
+             onclick="playTrack(this)">
+            <span class="track-num">{{ i + 1 }}</span>
+            <span class="track-title">{{ track.title }}</span>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function playAll() {
+        const first = document.querySelector('.track');
+        if (first) playTrack(first);
+    }
+</script>
+{% endblock %}

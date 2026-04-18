@@ -1,0 +1,32 @@
+{% extends 'music/base.html.twig' %}
+
+{% block title %}🎧 Artistes{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="page-title">Artistes</div>
+    <div class="page-subtitle">{{ artists|length }} artiste{{ artists|length > 1 ? 's' : '' }}</div>
+
+    <div class="grid">
+        {% for artist in artists %}
+            <a class="artist-card" href="/library/{{ artist.name|url_encode }}">
+                <div class="artist-avatar">
+                    {% set first_cover = null %}
+                    {% for album in artist.albums %}
+                        {% if album.cover and first_cover is null %}
+                            {% set first_cover = album.cover %}
+                        {% endif %}
+                    {% endfor %}
+                    {% if first_cover %}
+                        <img src="/covers/{{ first_cover|split('/')|last }}" alt="{{ artist.name }}">
+                    {% else %}
+                        🎤
+                    {% endif %}
+                </div>
+                <div class="artist-name" title="{{ artist.name }}">{{ artist.name }}</div>
+                <div class="artist-meta">{{ artist.albums|length }} album{{ artist.albums|length > 1 ? 's' : '' }}</div>
+            </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'music/base.html.twig' %}
+
+{% block title %}{{ artist.name }}{% endblock %}
+
+{% block nav_extra %}
+    <a class="back" href="/library">← Artistes</a>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-avatar">
+        {% set first_cover = null %}
+        {% for album in artist.albums %}
+            {% if album.cover and first_cover is null %}
+                {% set first_cover = album.cover %}
+            {% endif %}
+        {% endfor %}
+        {% if first_cover %}
+            <img src="/covers/{{ first_cover|split('/')|last }}">
+        {% else %}
+            🎤
+        {% endif %}
+    </div>
+    <div class="hero-info">
+        <div class="label">Artiste</div>
+        <h1>{{ artist.name }}</h1>
+        <div class="meta">
+            {{ artist.albums|length }} album{{ artist.albums|length > 1 ? 's' : '' }} •
+            {% set total = 0 %}
+            {% for album in artist.albums %}{% set total = total + album.tracks|length %}{% endfor %}
+            {{ total }} titre{{ total > 1 ? 's' : '' }}
+        </div>
+    </div>
+</div>
+
+<div class="page">
+    <div class="section-title">Albums</div>
+    <div class="albums-grid">
+        {% for album in artist.albums %}
+            <a class="album-card" href="/library/{{ artist.name|url_encode }}/{{ album.name|url_encode }}">
+                <div class="album-cover">
+                    {% if album.cover %}
+                        <img src="/covers/{{ album.cover|split('/')|last }}" alt="{{ album.name }}">
+                    {% else %}
+                        💿
+                    {% endif %}
+                </div>
+                <div class="album-name" title="{{ album.name }}">{{ album.name }}</div>
+                <div class="album-meta">{{ album.tracks|length }} titre{{ album.tracks|length > 1 ? 's' : '' }}</div>
+            </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

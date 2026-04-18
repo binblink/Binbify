@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}🎧 Music Library{% endblock %}</title>
+    <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+</head>
+<body>
+
+<nav>
+    <span class="logo">🎧 Binbify</span>
+    {% block nav_extra %}{% endblock %}
+</nav>
+
+{% block content %}{% endblock %}
+
+<!-- Lecteur fixe -->
+<div id="player">
+
+    <!-- Infos piste -->
+    <div id="player-info">
+        <div id="player-cover-wrap">🎵</div>
+        <div id="player-text">
+            <div id="player-title">Aucune piste</div>
+            <div id="player-album"></div>
+        </div>
+    </div>
+
+    <!-- Contrôles -->
+    <div id="player-controls">
+        <div id="player-buttons">
+            <button class="ctrl-btn" id="btn-prev" title="Précédent" onclick="playPrev()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/>
+                </svg>
+            </button>
+            <button class="ctrl-btn play-pause" id="btn-play" title="Lecture/Pause" onclick="togglePlay()">
+                <svg id="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+                <svg id="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                </svg>
+            </button>
+            <button class="ctrl-btn" id="btn-next" title="Suivant" onclick="playNext()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 18l8.5-6L6 6v12zm2-8.14 5.5 3.89-5.5 3.89V9.86zM16 6h2v12h-2z"/>
+                </svg>
+            </button>
+        </div>
+        <div id="player-progress">
+            <span id="time-current">0:00</span>
+            <div id="progress-bar" onclick="seekTo(event)">
+                <div id="progress-fill"></div>
+            </div>
+            <span id="time-total">0:00</span>
+        </div>
+    </div>
+
+    <!-- Volume -->
+    <div id="player-volume">
+        <span>🔈</span>
+        <div id="volume-bar" onclick="setVolume(event)">
+            <div id="volume-fill"></div>
+        </div>
+    </div>
+
+</div>
+
+<audio id="audio-el"></audio>
+
+<script>
+    const audio = document.getElementById('audio-el');
+    let currentTrack = null;
+    let playlist = [];
+
+    function getTracks() {
+        return Array.from(document.querySelectorAll('.track'));
+    }
+
+    function playTrack(el) {
+        if (currentTrack) currentTrack.classList.remove('active');
+        currentTrack = el;
+        el.classList.add('active');
+        playlist = getTracks();
+
+        audio.src = el.dataset.src;
+        audio.play();
+
+        document.getElementById('player-title').textContent = el.dataset.title;
+        document.getElementById('player-album').textContent = el.dataset.album;
+
+        const wrap = document.getElementById('player-cover-wrap');
+        wrap.innerHTML = el.dataset.cover
+            ? `<img src="${el.dataset.cover}">`
+            : '🎵';
+
+        updatePlayPauseIcon();
+    }
+
+    function togglePlay() {
+        if (!audio.src) return;
+        audio.paused ? audio.play() : audio.pause();
+        updatePlayPauseIcon();
+    }
+
+    function playPrev() {
+        playlist = getTracks();
+        if (!currentTrack || playlist.length === 0) return;
+        const idx = playlist.indexOf(currentTrack);
+        if (idx > 0) playTrack(playlist[idx - 1]);
+    }
+
+    function playNext() {
+        playlist = getTracks();
+        if (!currentTrack || playlist.length === 0) return;
+        const idx = playlist.indexOf(currentTrack);
+        if (idx < playlist.length - 1) playTrack(playlist[idx + 1]);
+    }
+
+    function updatePlayPauseIcon() {
+        document.getElementById('icon-play').style.display = audio.paused ? 'block' : 'none';
+        document.getElementById('icon-pause').style.display = audio.paused ? 'none' : 'block';
+    }
+
+    function formatTime(s) {
+        if (isNaN(s)) return '0:00';
+        const m = Math.floor(s / 60);
+        const sec = Math.floor(s % 60);
+        return `${m}:${sec.toString().padStart(2, '0')}`;
+    }
+
+    function seekTo(e) {
+        const bar = document.getElementById('progress-bar');
+        const ratio = e.offsetX / bar.offsetWidth;
+        audio.currentTime = ratio * audio.duration;
+    }
+
+    function setVolume(e) {
+        const bar = document.getElementById('volume-bar');
+        const ratio = Math.min(Math.max(e.offsetX / bar.offsetWidth, 0), 1);
+        audio.volume = ratio;
+        document.getElementById('volume-fill').style.width = (ratio * 100) + '%';
+    }
+
+    audio.addEventListener('timeupdate', () => {
+        if (!audio.duration) return;
+        const pct = (audio.currentTime / audio.duration) * 100;
+        document.getElementById('progress-fill').style.width = pct + '%';
+        document.getElementById('time-current').textContent = formatTime(audio.currentTime);
+        document.getElementById('time-total').textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener('ended', () => playNext());
+    audio.addEventListener('play', updatePlayPauseIcon);
+    audio.addEventListener('pause', updatePlayPauseIcon);
+</script>
+
+{% block extra_scripts %}{% endblock %}
+
+</body>
+</html>
